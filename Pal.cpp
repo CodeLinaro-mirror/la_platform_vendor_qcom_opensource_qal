@@ -33,9 +33,25 @@
 
 #define LOG_TAG "PAL: API"
 
+#ifdef USE_CLOG
+#include <clog.h>
+#include <clog_ids.h>
+#undef ON
+#undef OFF
+#endif
+
 #ifdef USE_DLT
 #include <dlt/dlt.h>
 DltContext palContext;
+#endif
+
+#ifdef USE_CLOG
+clog_context_t palClogContext = NULL;
+
+#define PAL_CLOG_CONTEXT_ID CLOG_LCTX_PALC
+#define PAL_CLOG_APP_NAME "PALX"
+#define PAL_CLOG_CONTEXT_NAME "PALC"
+#define PAL_CLOG_CONTEXT_DESC "PAL Context"
 #endif
 
 #include <unistd.h>
@@ -99,6 +115,17 @@ int32_t pal_init(void)
     }
     DLT_REGISTER_CONTEXT(palContext, "PALC", "PAL Context");
     #endif
+
+    #ifdef USE_CLOG
+    (void)CLOG_REGISTER_LIBRARY();
+    palClogContext = CLOG_REGISTER_CONTEXT(PAL_CLOG_CONTEXT_ID,
+                                           PAL_CLOG_CONTEXT_NAME,
+                                           PAL_CLOG_CONTEXT_DESC,
+                                           CLOG_DIAG_SSID_NOT_AVAILABLE,
+                                           PAL_CLOG_APP_NAME,
+                                           PAL_CLOG_APP_NAME);
+    #endif
+
     PAL_DBG(LOG_TAG, "Enter.");
     int32_t ret = 0;
     std::shared_ptr<ResourceManager> ri = NULL;
@@ -134,6 +161,13 @@ void pal_deinit(void)
     #ifdef USE_DLT
     DLT_UNREGISTER_CONTEXT(palContext);
     DLT_UNREGISTER_APP();
+    #endif
+    #ifdef USE_CLOG
+        if (palClogContext) {
+            (void)CLOG_UNREGISTER_CONTEXT(palClogContext);
+            palClogContext = NULL;
+        }
+        (void)CLOG_UNREGISTER_LIBRARY();
     #endif
     return;
 }
