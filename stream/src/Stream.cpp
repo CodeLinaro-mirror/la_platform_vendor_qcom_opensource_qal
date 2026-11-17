@@ -72,6 +72,10 @@ Stream* Stream::create(struct pal_stream_attributes *sAttr, struct pal_device *d
     }
     PAL_VERBOSE(LOG_TAG,"get RM instance success and noOfDevices %d \n", noOfDevices);
 
+    if (mPalDevice) {
+        delete[] mPalDevice;
+        mPalDevice = nullptr;
+    }
     mPalDevice = new pal_device [noOfDevices];
     if (!mPalDevice) {
         PAL_ERR(LOG_TAG, "mPalDevice not created");
@@ -178,8 +182,10 @@ exit:
         PAL_DBG(LOG_TAG, "Exit. stream creation success");
         status = 0;
     } else {
-        if (mPalDevice)
-            delete mPalDevice;
+        if (mPalDevice) {
+            delete[] mPalDevice;
+            mPalDevice = nullptr;
+        }
         PAL_ERR(LOG_TAG, "stream creation failed");
     }
 
@@ -595,6 +601,7 @@ int32_t Stream::getBufSize(size_t *in_buf_size, size_t *out_buf_size)
     }
 
 exit:
+    free(sattr);
     return status;
 }
 
