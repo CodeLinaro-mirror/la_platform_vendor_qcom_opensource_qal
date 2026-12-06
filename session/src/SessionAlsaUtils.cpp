@@ -1321,6 +1321,10 @@ freeRxMetaData:
     free(deviceRxMetaData.buf);
     free(streamRxMetaData.buf);
 exit:
+    if (builder) {
+        delete builder;
+        builder = NULL;
+    }
     return status;
 }
 
